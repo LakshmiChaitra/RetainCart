@@ -1,0 +1,66 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Illustrative product photography for a synthetic apparel catalog; not photographs of actual source dataset SKUs.",
+  "assets": [
+    {
+      "slug": "sage-midi-dress",
+      "prompt": "Use case: product-mockup. Asset: square ecommerce clothing catalog photograph. One sage green cotton midi dress, short puff sleeves, modest V neckline, button front and softly gathered waist, full garment visible from neckline to hem, hung neatly on a simple invisible mannequin (no mannequin visible), centered against light warm grey seamless studio backdrop, subtle natural floor shadow. Real fabric texture, soft commercial studio photography, realistic seams. No person, no face, no accessories, no props, no text, no logos, no watermark. The dress occupies 80 percent of frame height; generous clean margins. This is a sample product photo for a clothing store interface.",
+      "file": "public/images/products/sage-midi-dress.jpg"
+    },
+    {
+      "slug": "cream-cable-knit",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. An ivory cream cable-knit crew-neck pullover sweater with long sleeves, ribbed cuffs and hem, chunky realistic wool texture. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/cream-cable-knit.jpg"
+    },
+    {
+      "slug": "blue-wrap-dress",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A muted dusty blue linen wrap midi dress with short sleeves, tied waist and gently flowing hem. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/blue-wrap-dress.jpg"
+    },
+    {
+      "slug": "black-evening-dress",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A simple black sleeveless A-line midi dress with square neckline and fitted waist, soft matte woven fabric. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/black-evening-dress.jpg"
+    },
+    {
+      "slug": "terracotta-cardigan",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A warm terracotta button-front knitted cardigan with long sleeves and subtle rib texture. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/terracotta-cardigan.jpg"
+    },
+    {
+      "slug": "ivory-blouse",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. An ivory long-sleeve cotton blouse with a classic collar, button front and relaxed shape. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/ivory-blouse.jpg"
+    },
+    {
+      "slug": "navy-trousers",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A pair of navy straight-leg tailored trousers, full length, crisp front pleats and belt loops. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/navy-trousers.jpg"
+    },
+    {
+      "slug": "taupe-pleated-skirt",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A taupe pleated midi skirt with fine even pleats and a flat waistband. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/taupe-pleated-skirt.jpg"
+    },
+    {
+      "slug": "black-leggings",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A pair of matte black high-waisted athletic leggings with full length tapered legs and realistic stitched seams. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/black-leggings.jpg"
+    },
+    {
+      "slug": "navy-swimsuit",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A navy blue one-piece swimsuit with broad shoulder straps, modest scoop neck and simple unbranded sporty cut. Clothing alone, no person or body visible.. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/navy-swimsuit.jpg"
+    },
+    {
+      "slug": "teal-swimsuit",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A deep teal one-piece swimsuit with a modest square neckline and broad straps, lightly ribbed fabric. Clothing alone, no person or body visible.. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/teal-swimsuit.jpg"
+    },
+    {
+      "slug": "lavender-fine-knit",
+      "prompt": "Use case: product-mockup. Asset: one square ecommerce product photograph. A muted lavender fine-gauge cotton crew-neck pullover with long sleeves, lightweight smooth fine knitted texture and narrow ribbed cuffs. Entire single garment fully visible centered, 80% of frame height on invisible mannequin with no mannequin visible. Light warm grey seamless studio background, soft natural shadows, realistic fabric and tailoring details, professional commercial catalog photography. No people, no faces, no hands, no accessories, no props, no logos, no labels or text, no watermark.",
+      "file": "public/images/products/lavender-fine-knit.jpg"
+    }
+  ]
+}

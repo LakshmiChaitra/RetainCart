@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.venv/
+venv/
+env/
+
+# MLflow & Local Tracking
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Data & Model Artifacts
+*.csv
+*.parquet
+!data-pipeline/sku_fit_profiles.csv
+!data-pipeline/processed_training_data.parquet
+!data-pipeline/holdout_5000_carts.parquet
+!shared/artifacts/.gitkeep
+!shared/artifacts/model_bundle.joblib
+
+# Environment Variables
+.env
+backend-api/.env
+frontend-ui/.env
+
+# Node / React
+node_modules/
+frontend-ui/dist/
+.DS_Store
+# Local demo environment and database
+.demo-venv/
+*.db
+*.db-shm
+*.db-wal

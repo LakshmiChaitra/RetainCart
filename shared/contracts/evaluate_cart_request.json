@@ -1,0 +1,27 @@
+{
+  "session_id": "sess_90421",
+  "user_id": "usr_1182",
+  "user_hist_return_rate": 0.42,
+  "items": [
+    {
+      "sku_id": "SKU_104",
+      "size": "M",
+      "quantity": 1,
+      "price": 78.0,
+      "unit_cost": 31.2,
+      "sku_sizing_skew": -0.62,
+      "review_fit_variance": 0.48,
+      "price_to_category_ratio": 1.25
+    },
+    {
+      "sku_id": "SKU_104",
+      "size": "L",
+      "quantity": 1,
+      "price": 78.0,
+      "unit_cost": 31.2,
+      "sku_sizing_skew": -0.62,
+      "review_fit_variance": 0.48,
+      "price_to_category_ratio": 1.25
+    }
+  ]
+}

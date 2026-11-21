@@ -1,0 +1,13 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+pydantic==2.14.3
+pandas==2.2.3
+numpy==2.3.5
+scipy==1.18.1
+scikit-learn==1.9.1
+python-dotenv==1.2.4
+joblib==1.6.0
+xgboost-cpu==3.4.1; platform_machine == "x86_64" and sys_platform == "linux"
+xgboost==3.4.1; platform_machine != "x86_64" or sys_platform != "linux"

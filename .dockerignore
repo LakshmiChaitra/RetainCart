@@ -1,0 +1,17 @@
+.git
+**/.env
+**/.env.*
+**/.venv
+.demo-venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.pyc
+**/*.parquet
+**/tests
+**/*.ipynb
+.DS_Store

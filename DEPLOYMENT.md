@@ -1,0 +1,27 @@
+# Deploy Retain Cart
+
+The root Dockerfile serves React, product photos and FastAPI at one HTTPS address. The model and catalog CSV are bundled. Accounts, bags, evaluations, guidance events, orders and returns are database-backed.
+
+## Hosting configuration
+
+1. Sign in to Render with GitHub and grant its GitHub App access to `LakshmiChaitra/RetainCart`. Organization approval may be required.
+2. Create a Blueprint using `render.yaml` on `main`. The web service is declared Free; no paid database or disk is created by this configuration.
+3. Supply `DATABASE_URL` for an existing persistent PostgreSQL database using the `postgresql+psycopg://` driver. Supply `BOOTSTRAP_MERCHANT_EMAIL`, `BOOTSTRAP_MERCHANT_NAME` and a unique `BOOTSTRAP_MERCHANT_PASSWORD` of at least 12 characters as private environment values. Do not commit secrets. Optional `BOOTSTRAP_CUSTOMER_*` values create a test customer.
+4. Keep `COOKIE_SECURE=1` on HTTPS (the Docker default). Requests and API share an origin; no frontend API URL is necessary. Set `ALLOWED_ORIGINS` only if a separate approved frontend origin is needed.
+5. Confirm the selected plan, deploy, wait for `/health`, and open the generated address. Validate customer registration/sign-in, saved bag, fit guidance, project order, merchant delivery, customer return and history-driven predictions. Restart the service and confirm records survive before relying on hosted persistence.
+
+SQLite is suitable for the local project workflow. A Free web container's filesystem is ephemeral, so its default SQLite file is unsuitable for hosted account/order persistence. The Blueprint requests a database URL rather than silently provisioning paid storage. A hosting/database provider may require owner sign-in or plan approval. No public deployment is claimed until the hosted workflow is verified.
+
+This private deployment copy was populated at the user’s explicit request from the reviewed team code. Team-source attribution is preserved in README.md. Keep the repository private; connect Render only to this repository.
+
+## Runtime and scope
+
+The service uses one worker, CPU-only XGBoost and native TreeSHAP. Free web services may sleep and have memory limits. Validate resource use on the actual host. Do not attach payment methods or upgrade plans without the owner's authorization.
+
+This is an internship decision-support application. Project orders do not charge or ship; customer return outcomes and merchant deliveries are manually recorded. Email verification, password recovery, payment processing, shipping integration, causal intervention validation and production operational hardening are outside this implementation. Use test credentials and project data during review.
+
+## Local deployment-shaped check
+
+Build `frontend-ui` with `npm ci` and `npm run build`. From `backend-api`, set `FRONTEND_DIST` to the absolute frontend `dist` directory, `AUTO_INIT_DATABASE=1`, and a local SQLite `DATABASE_URL`; start Uvicorn. Verify HTML, photos, `/health` and authenticated API routes share the same origin. For local HTTP, set `COOKIE_SECURE=0`.
+
+A Docker engine is required to run the actual container locally. Use `docker build -t retain-cart .`; inject database and bootstrap variables using an untracked environment file when running the container.

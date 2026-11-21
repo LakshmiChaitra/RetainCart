@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: retain-cart
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: BOOTSTRAP_MERCHANT_EMAIL
+        sync: false
+      - key: BOOTSTRAP_MERCHANT_NAME
+        sync: false
+      - key: BOOTSTRAP_MERCHANT_PASSWORD
+        sync: false
+      - key: NUDGE_SUCCESS_RATE
+        value: "0"
+      - key: NUDGE_INCENTIVE
+        value: "0"

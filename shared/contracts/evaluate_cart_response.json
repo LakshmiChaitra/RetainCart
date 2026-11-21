@@ -1,0 +1,45 @@
+{
+  "session_id": "sess_90421",
+  "threshold_used": 0.315,
+  "cart_summary": {
+    "total_items": 2,
+    "flagged_items": 2,
+    "bracketing_detected": true,
+    "baseline_expected_margin": 42.10,
+    "protected_expected_margin": 54.85,
+    "net_margin_lift": 12.75
+  },
+  "item_evaluations": [
+    {
+      "sku_id": "SKU_104",
+      "size": "M",
+      "is_bracketed_item": 1,
+      "return_probability": 0.6412,
+      "is_high_risk": true,
+      "recommended_nudge": "DROP_BRACKETED_SIZE",
+      "top_drivers": [
+        {
+          "feature": "is_bracketed_item",
+          "label": "Multi-Size Cart Bracketing",
+          "shap_value": 0.7821,
+          "feature_value": 1.0,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "user_hist_return_rate",
+          "label": "Shopper Historical Return Rate",
+          "shap_value": 0.3410,
+          "feature_value": 0.42,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "abs_sizing_skew",
+          "label": "SKU Sizing Extremity (Small/Large)",
+          "shap_value": 0.2195,
+          "feature_value": 0.62,
+          "direction": "increases_risk"
+        }
+      ]
+    }
+  ]
+}
