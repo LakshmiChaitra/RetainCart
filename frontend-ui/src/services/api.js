@@ -24,6 +24,8 @@ export const authApi = {
   logout: () => apiRequest('/auth/logout', 'POST'),
 };
 export const customerApi = {
+  quote: (items, signal) => apiRequest('/customer/checkout-quote', 'POST', {items}, signal),
+  fitChoice: data => apiRequest('/customer/fit-choice', 'POST', data),
   cart: () => apiRequest('/customer/cart'),
   saveCart: (items, accountId) => apiRequest('/customer/cart', 'PUT', { items, account_id: accountId }),
   summary: () => apiRequest('/customer/summary'),

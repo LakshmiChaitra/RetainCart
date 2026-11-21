@@ -1,7 +1,7 @@
 import hashlib
 import json
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -15,9 +15,10 @@ from app.auth import guard_origin, require_customer, require_merchant, customer_
 from app.database import get_db
 from app.models import SKUFitProfile
 from app.commerce_models import (Account, SavedCart, CartEvaluation, GuidanceDecision,
-                                 ProjectOrder, ProjectOrderLine, RecordedReturn)
+                                 ProjectOrder, ProjectOrderLine, RecordedReturn, FitCreditOffer, OrderFitDiscount)
 from app.schemas import CartItemRequest, CartEvaluationRequest
 from app.config import settings
+from app.fit_credit import checkout_quote, redeem_credit, utcnow
 
 SIZES = {'XS', 'S', 'M', 'L', 'XL'}
 
@@ -62,7 +63,9 @@ def serialize_orders(db, orders):
         grouped[line.order_id].append(dict(id=line.id, sku_id=line.sku_id, name=line.name, size=line.size,
             quantity=line.quantity, returned_quantity=line.returned_quantity,
             price=float(line.price), predicted_risk=line.predicted_risk))
-    return [dict(id=o.id, status=o.status, total=float(o.total), currency='INR',
+    discounts = {entry.order_id:float(entry.amount) for entry in db.query(OrderFitDiscount).filter(OrderFitDiscount.order_id.in_(ids)).all()} if ids else {}
+    return [dict(id=o.id, status=o.status, total=float(o.total), subtotal=round(float(o.total)+discounts.get(o.id,0),2),
+                 discount=discounts.get(o.id,0), currency='INR',
                  created_at=o.created_at.isoformat()+'Z', delivered_at=o.delivered_at.isoformat()+'Z' if o.delivered_at else None,
                  items=grouped[o.id], project_order=True, analysis_available=bool(o.evaluation_id)) for o in orders]
 
@@ -76,10 +79,23 @@ class SavedCartRequest(BaseModel):
 class OrderRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     items: list[CartItemRequest] = Field(min_length=1, max_length=100)
+    expected_total: Decimal | None = Field(default=None, ge=0)
     idempotency_key: str = Field(min_length=16, max_length=128)
     session_id: str = Field(min_length=1, max_length=128)
     history_source: Literal['actual', 'simulated'] = 'actual'
     user_hist_return_rate: float = Field(default=0.15, ge=0, le=1)
+
+
+class QuoteRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    items: list[CartItemRequest] = Field(max_length=100)
+
+
+class FitChoiceRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    sku_id: str = Field(min_length=1, max_length=32)
+    selected_size: Literal['XS','S','M','L','XL']
+    evaluation_id: str | None = Field(default=None, max_length=36)
 
 
 class ReturnRequest(BaseModel):
@@ -117,6 +133,52 @@ def create_router(evaluate):
         db.commit()
         return {'ok': True}
 
+    @router.post('/customer/checkout-quote')
+    def quote(data: QuoteRequest, account=Depends(require_customer), db: Session = Depends(get_db)):
+        catalog = validate_items(db, data.items, allow_empty=True)
+        return checkout_quote(db, account.id, data.items, catalog)
+
+    @router.post('/customer/fit-choice')
+    def fit_choice(data: FitChoiceRequest, account=Depends(require_customer), db: Session = Depends(get_db)):
+        saved = db.query(SavedCart).filter_by(account_id=account.id).with_for_update().first()
+        items = [CartItemRequest(**item) for item in json.loads(saved.items_json)] if saved else []
+        catalog = validate_items(db, items)
+        product_items = [item for item in items if item.sku_id == data.sku_id]
+        if not any(item.size == data.selected_size for item in product_items):
+            raise HTTPException(422, 'Choose a size present in your saved bag.')
+        offer = db.query(FitCreditOffer).filter(FitCreditOffer.account_id==account.id,
+            FitCreditOffer.sku_id==data.sku_id, FitCreditOffer.redeemed_order_id.is_(None),
+            FitCreditOffer.expires_at>utcnow()).order_by(FitCreditOffer.created_at.desc()).first()
+        if len({item.size for item in product_items}) < 2:
+            if offer and offer.selected_size==data.selected_size:
+                return {'items':[item.model_dump() for item in items], 'quote':checkout_quote(db,account.id,items,catalog)}
+            raise HTTPException(409, 'The offer requires the same product in two different sizes in your saved bag.')
+        evaluation = None
+        if data.evaluation_id:
+            evaluation = db.query(CartEvaluation).filter_by(id=data.evaluation_id,account_id=account.id).first()
+            if not evaluation:
+                raise HTTPException(404, 'Cart evaluation not found.')
+            source_items=[item for item in json.loads(evaluation.cart_json) if item['sku_id']==data.sku_id]
+            if len({item['size'] for item in source_items})<2 or not any(item['size']==data.selected_size for item in source_items):
+                raise HTTPException(422, 'The evaluated cart must contain this product in different sizes.')
+        source = json.dumps([item.model_dump() for item in items])
+        if not offer:
+            offer = FitCreditOffer(id=str(uuid4()), account_id=account.id, sku_id=data.sku_id,
+                selected_size=data.selected_size, source_cart_json=source, expires_at=utcnow()+timedelta(hours=24))
+            db.add(offer)
+        else:
+            offer.selected_size=data.selected_size
+            offer.source_cart_json=source
+        next_items = [item for item in items if item.sku_id!=data.sku_id or item.size==data.selected_size]
+        saved.items_json = json.dumps([item.model_dump() for item in next_items])
+        if evaluation:
+            db.add(GuidanceDecision(id=str(uuid4()),account_id=account.id,evaluation_id=evaluation.id,
+                sku_id=data.sku_id,action='kept_size',selected_size=data.selected_size))
+        db.flush()
+        result = checkout_quote(db,account.id,next_items,catalog)
+        db.commit()
+        return {'items':[item.model_dump() for item in next_items], 'quote':result}
+
     @router.get('/customer/summary')
     def summary(account=Depends(require_customer), db: Session = Depends(get_db)):
         return public_account(db, account)
@@ -141,12 +203,16 @@ def create_router(evaluate):
             # Decision support must not prevent checkout when inference is unavailable.
             db.rollback()
             scored = None
+        quote = checkout_quote(db, account.id, data.items, catalog)
+        if data.expected_total is not None and data.expected_total != Decimal(str(quote['total'])):
+            raise HTTPException(409, 'Your checkout total changed. Refresh your bag and review the new total.')
         order = ProjectOrder(id=str(uuid4()), account_id=account.id, idempotency_key=data.idempotency_key,
-                             status='placed', total=sum(Decimal(str(catalog[i.sku_id].price))*i.quantity for i in data.items),
+                             status='placed', total=Decimal(str(quote['total'])),
                              evaluation_id=scored.evaluation_id if scored else None)
         try:
             db.add(order)
             db.flush()
+            redeem_credit(db, account.id, order, quote)
             for index, item in enumerate(data.items):
                 result = scored.item_evaluations[index] if scored else None
                 sku = catalog[item.sku_id]
@@ -157,6 +223,9 @@ def create_router(evaluate):
             if saved:
                 saved.items_json = '[]'
             db.commit()
+        except HTTPException:
+            db.rollback()
+            raise
         except IntegrityError:
             db.rollback()
             existing = db.query(ProjectOrder).filter_by(account_id=account.id, idempotency_key=data.idempotency_key).first()
@@ -221,7 +290,8 @@ def create_router(evaluate):
         return dict(stats=dict(orders=db.query(ProjectOrder).count(), delivered_items=delivered_qty,
             returned_items=returned_qty, return_rate=round(returned_qty/delivered_qty,4) if delivered_qty else None,
             cart_checks=db.query(CartEvaluation).count(), decisions=len(decisions),
-            guidance_actions=dict(Counter(d.action for d in decisions))),
+            guidance_actions=dict(Counter(d.action for d in decisions)),
+            fit_credits_applied=round(sum(float(discount.amount) for discount in db.query(OrderFitDiscount).join(ProjectOrder).filter(ProjectOrder.status!='cancelled').all()),2)),
             categories=[dict(category=k,**v) for k,v in sorted(category_returns.items())],
             orders=serialize_orders(db,orders),
             evaluations=[dict(id=e.id,session_id=e.session_id,created_at=e.created_at.isoformat()+'Z',

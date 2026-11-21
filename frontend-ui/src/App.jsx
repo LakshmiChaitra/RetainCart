@@ -6,6 +6,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Tag,
   Trash2,
   TrendingUp,
   X,
@@ -20,6 +21,7 @@ import ShapChart from "./components/ShapChart";
 import catalog from "./data/catalog.json";
 import { authApi, customerApi, evaluateCart } from "./services/api";
 import CartComparison from "./components/CartComparison";
+import FitSizeSuggestion from "./components/FitSizeSuggestion";
 import FitEvidence from "./components/FitEvidence";
 import Connections from "./components/Connections";
 import OrderWorkbench from "./components/OrderWorkbench";
@@ -144,6 +146,10 @@ export default function App() {
   const [customerPage, setCustomerPage] = useState("shop");
   const [ordersRevision, setOrdersRevision] = useState(0);
   const [orderPending, setOrderPending] = useState(false);
+  const [priceResult,setPriceResult]=useState(null);
+  const [priceRetry,setPriceRetry]=useState(0);
+  const [fitPending,setFitPending]=useState(false);
+  const [fitError,setFitError]=useState("");
   const [orderError, setOrderError] = useState("");
   const [syncError, setSyncError] = useState("");
   const [activityError, setActivityError] = useState("");
@@ -176,6 +182,38 @@ export default function App() {
     (n, item) => n + products[item.sku_id].price * item.quantity,
     0,
   );
+
+  const priceKey = `${profile?.id}:${cartKey(cart)}`;
+  const quote = priceResult?.key===priceKey ? priceResult.data : null;
+  const priceError = priceResult?.key===priceKey ? priceResult.error : "";
+  const discount = quote?.discount || 0;
+  const total = quote?.total ?? subtotal;
+  const bracketedSku = cart.find(item=>new Set(cart.filter(line=>line.sku_id===item.sku_id).map(line=>line.size)).size>1)?.sku_id;
+  const modalBracketed = modal?.sku && new Set(cart.filter(item=>item.sku_id===modal.sku).map(item=>item.size)).size>1;
+  useEffect(()=>{
+    if(!profile?.id||profile?.isGuest||profile?.role!=="customer"||!cartReady||fitPending)return;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>{
+      customerApi.quote(cart,controller.signal).then(data=>{if(!controller.signal.aborted)setPriceResult({key:priceKey,data});})
+        .catch(()=>{if(!controller.signal.aborted)setPriceResult({key:priceKey,error:"Your checkout price could not be verified. Please retry."});});
+    },180);
+    return()=>{clearTimeout(timer);controller.abort();};
+  },[cart,cartReady,fitPending,priceKey,priceRetry,profile?.id,profile?.isGuest,profile?.role]);
+  async function keepGuidedSize(sku,size){
+    const bracketed=new Set(cart.filter(item=>item.sku_id===sku).map(item=>item.size)).size>1;
+    if(profile.isGuest&&bracketed){guestCart.current=cart;setEntryRole("customer");setAuthScreen(true);setModal(null);resetScroll();return;}
+    if(!bracketed){trackDecision("kept_size",sku,size);updateCart(cart.filter(item=>item.sku_id!==sku||item.size===size));setBagOpen(true);return;}
+    setFitPending(true);setFitError("");
+    try {
+      cartQueue.current=cartQueue.current.catch(()=>{}).then(()=>customerApi.saveCart(cart,profile.id));
+      await cartQueue.current;
+      const applied=await customerApi.fitChoice({sku_id:sku,selected_size:size,evaluation_id:evaluation?.evaluation_id||null});
+      updateCart(applied.items);
+      setPriceResult({key:`${profile.id}:${cartKey(applied.items)}`,data:applied.quote});
+      setNotice("One size kept. Your ₹50 fit guidance discount is ready at checkout.");setBagOpen(true);
+    }catch(error){setFitError(error.message);}
+    finally{setFitPending(false);}
+  }
 
   const activateAccount = useCallback(async (user) => {
     const saved = user.role === "customer" ? await customerApi.cart() : { items: [] };
@@ -211,7 +249,7 @@ export default function App() {
     return () => { active = false; };
   }, [activateAccount, exploreCustomer]);
   useEffect(() => {
-    if (!profile?.id || profile?.isGuest || profile?.role !== "customer" || !cartReady) return;
+    if (!profile?.id || profile?.isGuest || profile?.role !== "customer" || !cartReady || fitPending) return;
     let active = true;
     const owner = profile.id;
     const snapshot = cart.map(item => ({ ...item }));
@@ -221,7 +259,7 @@ export default function App() {
         .catch(() => { if (active) setSyncError("Your bag could not be saved. Keep this page open and try again."); });
     }, 250);
     return () => { active = false; clearTimeout(timer); };
-  }, [cart, cartReady, profile?.id, profile?.isGuest, profile?.role]);
+  }, [cart, cartReady, fitPending, profile?.id, profile?.isGuest, profile?.role]);
   async function refreshProfile() {
     const user = await customerApi.summary(); setProfile(user); return user;
   }
@@ -237,18 +275,21 @@ export default function App() {
     customerApi.decision({evaluation_id:evaluation.evaluation_id,sku_id:sku,action,selected_size:size||null})
       .then(()=>setActivityError("")).catch(()=>setActivityError("Your choice was applied, but its activity record could not sync."));
   }
-  function beginCheckout() {
+  async function beginCheckout() {
     if (profile.isGuest) {guestCart.current=cart;setBagOpen(false);setEntryRole("customer");setAuthScreen(true);resetScroll();return;}
     checkoutKey.current = crypto.randomUUID(); setOrderError(""); setBagOpen(false); setModal({type:"checkout"});
+    setPriceResult(null);
+    try {const data=await customerApi.quote(cart);setPriceResult({key:priceKey,data});}
+    catch(error){setPriceResult({key:priceKey,error:error.message});}
   }
   async function placeProjectOrder() {
-    if (orderPending) return;
+    if (orderPending || !quote) return;
     setOrderPending(true); setOrderError("");
     try {
-      const order = await customerApi.placeOrder({items:cart,idempotency_key:checkoutKey.current||crypto.randomUUID(),session_id:sessionId,history_source:historySource,user_hist_return_rate:effectiveHistory});
+      const order = await customerApi.placeOrder({items:cart,expected_total:quote.total,idempotency_key:checkoutKey.current||crypto.randomUUID(),session_id:sessionId,history_source:historySource,user_hist_return_rate:effectiveHistory});
       updateCart([]); setOrdersRevision(value=>value+1); setModal({type:"order-confirmed",order});
       await refreshProfile();
-    } catch (error) { setOrderError(error.message); }
+    } catch (error) { setOrderError(error.message);setPriceResult(null);setPriceRetry(value=>value+1); }
     finally { setOrderPending(false); }
   }
   useEffect(() => {
@@ -392,12 +433,8 @@ export default function App() {
             );
             const firstForSku =
               cart.findIndex((i) => i.sku_id === line.sku_id) === index;
-            const showGuidance =
-              !isMerchant &&
-              firstForSku &&
-              item &&
-              item.recommended_nudge !== "NONE" &&
-              !dismissed.includes(line.sku_id);
+            const bracketed = new Set(cart.filter(entry=>entry.sku_id===line.sku_id).map(entry=>entry.size)).size>1;
+            const showGuidance = !isMerchant && firstForSku && (bracketed || (item && item.recommended_nudge !== "NONE")) && !dismissed.includes(line.sku_id);
             return (
               <article
                 key={`${line.sku_id}-${line.size}`}
@@ -464,34 +501,34 @@ export default function App() {
                   </div>
                 )}
                 {showGuidance && (
-                  <div className="mt-4 rounded-lg border border-indigo-100 bg-indigo-50 p-3">
+                  <div className={bracketed?"fit-bracket-prompt":"mt-4 rounded-lg border border-indigo-100 bg-indigo-50 p-3"}>
                     <h4 className="text-xs font-semibold text-indigo-700">
-                      {item.is_bracketed_item
-                        ? "Choosing between sizes?"
+                      {bracketed
+                        ? "Choose one size. Get ₹50 off."
                         : "A quick fit note"}
                     </h4>
                     <p className="mt-2 text-xs leading-relaxed text-slate-600">
                       {product.top_fit_note}{" "}
-                      {item.is_bracketed_item
-                        ? "Review the fit notes before choosing. You can keep both sizes."
+                      {bracketed
+                        ? "Fit recommendation: choose your usual size when fit notes say true to size. Review the guidance and keep one size to unlock ₹50 off this order. You can keep both without the offer."
                         : "Review the available fit information before you choose."}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
                         onClick={() => {
                           trackDecision("viewed", line.sku_id);
-                          setBagOpen(false);
+                          setBagOpen(false);setFitError("");
                           setModal({ type: "fit", sku: line.sku_id });
                         }}
                         className="rounded-md border border-indigo-200 bg-white px-2 py-2 text-xs font-medium text-indigo-700"
                       >
-                        View fit guidance
+                        {bracketed?"Review fit & save ₹50":"View fit guidance"}
                       </button>
                       <button
-                        onClick={() => {trackDecision(item.is_bracketed_item ? "kept_choices" : "dismissed", line.sku_id);setDismissed([...dismissed, line.sku_id]);}}
+                        onClick={() => {trackDecision(bracketed ? "kept_choices" : "dismissed", line.sku_id);setDismissed([...dismissed, line.sku_id]);}}
                         className="px-2 py-2 text-xs text-slate-500"
                       >
-                        {item.is_bracketed_item ? "Keep both" : "Dismiss"}
+                        {bracketed ? "Keep both sizes" : "Dismiss"}
                       </button>
                     </div>
                   </div>
@@ -531,9 +568,11 @@ export default function App() {
             <span>Subtotal</span>
             <span className="tabular-nums">{money(subtotal)}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-400">
-            Sample prices · Fit guidance is optional
-          </p>
+          {discount>0 && <div className="fit-discount-summary"><span><Tag size={15}/>Fit guidance discount</span><strong>−{money(discount)}</strong><p>One size kept. Your ₹50 offer is applied to this order.</p></div>}
+          <div className="fit-grand-total"><span>Total</span><strong>{money(total)}</strong></div>
+          {!profile?.isGuest&&!quote&&!priceError&&<p className="fit-price-status" role="status">Checking checkout price…</p>}
+          {priceError&&<p role="alert" className="workflow-error">{priceError}<button onClick={()=>setPriceRetry(value=>value+1)}>Retry price check</button></p>}
+          <p className="mt-2 text-xs text-slate-400">Sample prices · Fit guidance is optional</p>
           <button
             onClick={beginCheckout}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
@@ -869,7 +908,7 @@ setEntryRole(profile.role);
         <button className="retail-mobile-bag" onClick={() => setBagOpen(true)}>
           <ShoppingBag size={18} />
           <span>View bag ({count})</span>
-          <strong>{money(subtotal)}</strong>
+          <strong>{money(total)}</strong>
         </button>
       )}
       {!isMerchant && bagOpen && (
@@ -962,7 +1001,7 @@ setEntryRole(profile.role);
         </Modal>
       )}
       {modal?.type === "fit" && (
-        <Modal title="Fit guidance" onClose={() => setModal(null)}>
+        <Modal title="Fit recommendation" onClose={() => {if(!fitPending)setModal(null);}}>
           <div className="flex items-center gap-3">
             <ProductPhoto
               product={products[modal.sku]}
@@ -973,32 +1012,15 @@ setEntryRole(profile.role);
             </h3>
           </div>
           <FitEvidence product={products[modal.sku]}/>
+          {modalBracketed&&<div className="fit-offer-banner"><Tag size={22}/><div><strong>₹50 off when you keep one size</strong><p>Use the fit notes to choose the size that suits you. {profile.isGuest?"Sign in to claim the offer.":"Choose below to apply the discount to this order."}</p></div></div>}
+          {modalBracketed&&<FitSizeSuggestion product={products[modal.sku]} availableSizes={cart.filter(item=>item.sku_id===modal.sku).map(item=>item.size)} pending={fitPending} onChoose={size=>keepGuidedSize(modal.sku,size)}/>}
+          {modalBracketed&&<details className="fit-offer-rules"><summary>Offer details</summary><p>One ₹50 discount per order, valid for 24 hours after your choice. The selected product must remain in your bag in only that size. Adding another size removes the discount while both are in the bag. Fit is not guaranteed; keeping both sizes is always allowed.</p></details>}
+          {fitError&&<p role="alert" className="workflow-error">{fitError}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
-            {cart
-              .filter((i) => i.sku_id === modal.sku)
-              .map((i) => (
-                <button
-                  key={i.size}
-                  onClick={() => {
-                    trackDecision("kept_size", modal.sku, i.size);
-                    updateCart(
-                      cart.filter(
-                        (line) =>
-                          line.sku_id !== modal.sku || line.size === i.size,
-                      ),
-                    );
-                    setNotice(
-                      `Kept size ${i.size}. Your cart has been updated.`,
-                    );
-                    setBagOpen(true);
-                  }}
-                  className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white"
-                >
-                  Keep size {i.size}
-                </button>
-              ))}
+            {profile.isGuest&&modalBracketed ? <button className="retail-primary" onClick={()=>keepGuidedSize(modal.sku,cart.find(item=>item.sku_id===modal.sku).size)}>Sign in to unlock ₹50 <ArrowRight size={15}/></button> : cart.filter(item=>item.sku_id===modal.sku).map(item=><button key={item.size} disabled={fitPending} onClick={()=>keepGuidedSize(modal.sku,item.size)} className="fit-keep-size">{fitPending?"Applying your choice…":`Keep size ${item.size}`}{modalBracketed&&!fitPending&&<span>Save ₹50</span>}</button>)}
           </div>
           <button
+            disabled={fitPending}
             onClick={() => {
               trackDecision("kept_choices", modal.sku);
               setDismissed([...dismissed, modal.sku]);
@@ -1011,7 +1033,7 @@ setEntryRole(profile.role);
           </button>
         </Modal>
       )}
-      {modal?.type === "order-confirmed" && <Modal title="Your project order is saved" onClose={()=>setModal(null)}><div className="workflow-confirmation"><Check size={32}/><h3>Order {modal.order.id.slice(0,8).toUpperCase()}</h3><p>{money(modal.order.total)} · {modal.order.status}</p><p>Merchant can now mark this order delivered. You can then record returns from your order history, which updates your account profile.</p>{!modal.order.analysis_available&&<p className="workflow-error">The model was unavailable; your order was still saved.</p>}<button className="retail-primary" onClick={()=>{setModal(null);setCustomerPage("orders");resetScroll();}}>View my orders <ArrowRight size={16}/></button></div></Modal>}
+      {modal?.type === "order-confirmed" && <Modal title="Your project order is saved" onClose={()=>setModal(null)}><div className="workflow-confirmation"><Check size={32}/><h3>Order {modal.order.id.slice(0,8).toUpperCase()}</h3><p>{money(modal.order.total)} · {modal.order.status}</p>{modal.order.discount>0&&<p className="fit-order-saving">₹50 fit guidance discount included</p>}<p>Merchant can now mark this order delivered. You can then record returns from your order history, which updates your account profile.</p>{!modal.order.analysis_available&&<p className="workflow-error">The model was unavailable; your order was still saved.</p>}<button className="retail-primary" onClick={()=>{setModal(null);setCustomerPage("orders");resetScroll();}}>View my orders <ArrowRight size={16}/></button></div></Modal>}
       {modal?.type === "checkout" && (
         <Modal title="Review your checkout" onClose={() => setModal(null)}>
           <ul className="divide-y divide-slate-100">
@@ -1040,12 +1062,17 @@ setEntryRole(profile.role);
             <span>Subtotal</span>
             <span>{money(subtotal)}</span>
           </div>
+          {discount>0&&<div className="fit-discount-summary"><span><Tag size={15}/>Fit guidance discount</span><strong>−{money(discount)}</strong></div>}
+          <div className="fit-grand-total"><span>Order total</span><strong>{money(total)}</strong></div>
+          {bracketedSku&&discount===0&&<div className="fit-checkout-offer"><strong>You could save ₹50 on this order</strong><p>Choose one size of {products[bracketedSku].product_name} using the fit guidance. {products[bracketedSku].top_fit_note}</p><FitSizeSuggestion product={products[bracketedSku]} availableSizes={cart.filter(item=>item.sku_id===bracketedSku).map(item=>item.size)} pending={fitPending} onChoose={size=>keepGuidedSize(bracketedSku,size)}/><button onClick={()=>{trackDecision("viewed",bracketedSku);setFitError("");setModal({type:"fit",sku:bracketedSku});}}>Review fit recommendation <ArrowRight size={14}/></button></div>}
+          {!quote&&!priceError&&<p role="status" className="fit-price-status">Verifying your checkout total…</p>}
+          {priceError&&<p role="alert" className="workflow-error">{priceError}<button onClick={()=>setPriceRetry(value=>value+1)}>Retry price check</button></p>}
           <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
             Saves a project order for return-risk testing. No payment is collected and no shipment is created.
           </p>
           {orderError && <p role="alert" className="workflow-error">{orderError}</p>}
           <button
-            disabled={orderPending}
+            disabled={orderPending || !quote}
             onClick={placeProjectOrder}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white"
           >

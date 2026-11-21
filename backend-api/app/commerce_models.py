@@ -84,3 +84,22 @@ class RecordedReturn(Base):
     quantity = Column(Integer, nullable=False)
     reason = Column(String(40), nullable=False)
     created_at = Column(DateTime, server_default=func.current_timestamp(), nullable=False)
+
+
+class FitCreditOffer(Base):
+    __tablename__ = 'fit_credit_offers'
+    id = Column(String(36), primary_key=True)
+    account_id = Column(String(36), ForeignKey('accounts.id'), nullable=False, index=True)
+    sku_id = Column(String(32), nullable=False)
+    selected_size = Column(String(16), nullable=False)
+    source_cart_json = Column(Text, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    redeemed_order_id = Column(String(36), ForeignKey('project_orders.id'), unique=True)
+    created_at = Column(DateTime, server_default=func.current_timestamp(), nullable=False)
+
+
+class OrderFitDiscount(Base):
+    __tablename__ = 'order_fit_discounts'
+    order_id = Column(String(36), ForeignKey('project_orders.id'), primary_key=True)
+    offer_id = Column(String(36), ForeignKey('fit_credit_offers.id'), unique=True, nullable=False)
+    amount = Column(Numeric(10, 2), nullable=False)

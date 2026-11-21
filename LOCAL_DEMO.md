@@ -69,3 +69,11 @@ The Merchant introduction now explains the workflow and links to Cart comparison
 Fit information now identifies the summary as generated from aggregated dataset signals. No review quotes, review counts, confidence levels or measurement charts are invented. Display garments/images remain illustrative, so the panel explicitly states that the dataset fit signal is not independently validated against the photographed garment.
 
 Connections separates the built-in project storefront, Myntra-style sandbox and external access requirements. The built-in card checks `/health`, reports backend/model status and allows a manual retry. This health status does not assert an external store connection. These refinements were reviewed locally before Git publication. Deployment remains a separate step.
+
+## Single-size recommendation and ₹50 fit offer
+
+A customer's bag and checkout now show a size-guidance offer whenever the same product appears in different sizes, independently of the model threshold or availability. Customers can enter their usual size for a clearly qualified starting-point suggestion from the existing aggregate fit note. Guidance is not a guarantee of fit. Keeping both sizes remains available.
+
+A signed-in customer earns a single-use ₹50 order discount after choosing one size through the guidance. The server verifies the saved multi-size cart, updates it to the chosen size and issues a 24-hour offer. Checkout revalidates that the product is still present in only that size. Other sizes remove eligibility while present; ordinary cart removal does not create an offer. Discounts are capped at ₹50 per order, never supplied as a trusted client amount, and redemption is atomic. The frontend sends its reviewed total, so a changed or expired offer requires another review rather than silently placing a higher-priced order.
+
+New offer and order-discount tables are additive; existing order schemas and records are preserved. Receipts and Merchant activity show applied fit discounts. The order stores the discounted total and a separate immutable discount record. Model telemetry still uses catalog-price economics; applied discounts are recorded separately and are not evidence of prevented returns or profit uplift. Project checkout continues to collect no payment or create a shipment.
