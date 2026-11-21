@@ -1,6 +1,10 @@
 # RetainCart
 Private workspace for the RetainCart internship project and deployment setup.
 
+Live review site: https://retain-cart.onrender.com/
+
+Deployed on Render with a Free Docker web service and Free PostgreSQL in Singapore. The preview database expires on **December 21, 2026**. Test-account passwords are private runtime secrets and are not stored in this repository.
+
 
 ## Deployment source
 
