@@ -3,6 +3,7 @@ services:
     name: retain-cart
     runtime: docker
     plan: free
+    region: singapore
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
@@ -10,7 +11,9 @@ services:
     autoDeployTrigger: commit
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: retain-cart-db
+          property: connectionString
       - key: BOOTSTRAP_MERCHANT_EMAIL
         value: merchant@retaincart.local
       - key: BOOTSTRAP_MERCHANT_NAME
@@ -27,3 +30,11 @@ services:
         value: "0"
       - key: NUDGE_INCENTIVE
         value: "0"
+
+databases:
+  - name: retain-cart-db
+    plan: free
+    region: singapore
+    databaseName: retaincart
+    user: retaincart
+    ipAllowList: []
