@@ -12,11 +12,17 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: BOOTSTRAP_MERCHANT_EMAIL
-        sync: false
+        value: merchant@retaincart.local
       - key: BOOTSTRAP_MERCHANT_NAME
-        sync: false
+        value: Merchant
       - key: BOOTSTRAP_MERCHANT_PASSWORD
-        sync: false
+        generateValue: true
+      - key: BOOTSTRAP_CUSTOMER_EMAIL
+        value: customer@retaincart.local
+      - key: BOOTSTRAP_CUSTOMER_NAME
+        value: Customer
+      - key: BOOTSTRAP_CUSTOMER_PASSWORD
+        generateValue: true
       - key: NUDGE_SUCCESS_RATE
         value: "0"
       - key: NUDGE_INCENTIVE

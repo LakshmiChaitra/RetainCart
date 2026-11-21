@@ -6,7 +6,7 @@ The root Dockerfile serves React, product photos and FastAPI at one HTTPS addres
 
 1. Sign in to Render with GitHub and grant its GitHub App access to `LakshmiChaitra/RetainCart`. Organization approval may be required.
 2. Create a Blueprint using `render.yaml` on `main`. The web service is declared Free; no paid database or disk is created by this configuration.
-3. Supply `DATABASE_URL` for an existing persistent PostgreSQL database using the `postgresql+psycopg://` driver. Supply `BOOTSTRAP_MERCHANT_EMAIL`, `BOOTSTRAP_MERCHANT_NAME` and a unique `BOOTSTRAP_MERCHANT_PASSWORD` of at least 12 characters as private environment values. Do not commit secrets. Optional `BOOTSTRAP_CUSTOMER_*` values create a test customer.
+3. Supply `DATABASE_URL` for an existing persistent PostgreSQL database using the `postgresql+psycopg://` driver. The Blueprint provisions separate test Customer and Merchant identifiers and asks Render to generate their random passwords in private runtime environment variables. Retrieve those passwords from the service environment settings; never commit them. The `.local` addresses are sign-in identifiers, not mail destinations.
 4. Keep `COOKIE_SECURE=1` on HTTPS (the Docker default). Requests and API share an origin; no frontend API URL is necessary. Set `ALLOWED_ORIGINS` only if a separate approved frontend origin is needed.
 5. Confirm the selected plan, deploy, wait for `/health`, and open the generated address. Validate customer registration/sign-in, saved bag, fit guidance, project order, merchant delivery, customer return and history-driven predictions. Restart the service and confirm records survive before relying on hosted persistence.
 
