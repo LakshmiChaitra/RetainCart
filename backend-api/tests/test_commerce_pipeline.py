@@ -79,11 +79,25 @@ def test_cart_saved_per_account_and_server_history(clients):
     assert first['evaluation_id']
     again=alice.post('/api/v1/evaluate-cart',json=cart_request()).json()
     assert again['evaluation_id']==first['evaluation_id']
-    assert merchant.get('/api/v1/merchant/activity').json()['stats']['cart_checks']==1
+    activity = merchant.get('/api/v1/merchant/activity').json()
+    assert activity['stats']['cart_checks']==1
+    saved = activity['evaluations'][0]
+    assert saved['customer']=={'id':alice.get('/api/v1/auth/me').json()['id'], 'name':'alice'}
+    assert saved['history_source']=='new_customer_prior'
+    assert saved['history_used']==.15
     event=dict(evaluation_id=first['evaluation_id'],sku_id='SKU_1078',action='kept_choices')
     assert bob.post('/api/v1/customer/guidance-decisions',json=event).status_code==404
     assert alice.post('/api/v1/customer/guidance-decisions',json=event).status_code==200
     assert merchant.get('/api/v1/merchant/activity').json()['stats']['guidance_actions']['kept_choices']==1
+    response = bob.post('/api/v1/evaluate-cart', json=dict(
+        session_id='bob-cart', user_id='bob', items=ITEMS, user_hist_return_rate=.6, history_source='simulated'))
+    assert response.status_code==200
+    checks = merchant.get('/api/v1/merchant/activity').json()['evaluations']
+    by_customer = {check['customer']['name']:check for check in checks}
+    assert by_customer['alice']['history_used']==.15
+    assert by_customer['bob']['history_used']==.6
+    assert by_customer['bob']['history_source']=='simulated'
+    assert by_customer['alice']['customer']['id']!=by_customer['bob']['customer']['id']
 
 
 def test_order_delivery_return_updates_next_prediction(clients):

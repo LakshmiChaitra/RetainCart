@@ -138,6 +138,7 @@ function Modal({ title, onClose, children, variant = "modal" }) {
 
 export default function App() {
   const [merchantPage, setMerchantPage] = useState("dashboard");
+  const [merchantAnalysis, setMerchantAnalysis] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authScreen, setAuthScreen] = useState(false);
   const [entryRole, setEntryRole] = useState("customer");
@@ -224,6 +225,7 @@ export default function App() {
       try {sessionStorage.removeItem("retaincart-guest-bag");} catch { /* Optional storage. */ }
     }
     setCart(next);
+    setMerchantAnalysis(null);
     setCartReady(user.role === "customer");
     try {sessionStorage.removeItem("retaincart-guest-view");} catch { /* Optional storage. */ }
     setProfile(user); setView(user.role); setEntryRole(user.role);
@@ -232,6 +234,7 @@ export default function App() {
     setNotice(""); setSyncError(""); setActivityError(""); resetScroll();
   }, []);
   const exploreCustomer = useCallback(() => {
+    setMerchantAnalysis(null);
     try {sessionStorage.setItem("retaincart-guest-view", "1");} catch { /* Optional storage. */ }
     setProfile({id:"guest",name:"Guest",role:"customer",isGuest:true,history:{order_count:0,delivered_items:0,returned_items:0,return_rate:null}});
     let browsingCart=[];
@@ -386,6 +389,11 @@ export default function App() {
     setView(next);setCustomerPage("shop");setMerchantPage("dashboard");setNotice("");setModal(null);setBagOpen(false);resetScroll();
   }
   function loadExample() {
+    if (isMerchant) {
+      setMerchantAnalysis({example:true});
+      setHistory(0.45);
+      setUseRecordedHistory(false);
+    }
     updateCart(exampleCart());
     setNotice("Two-size example loaded.");
   }
@@ -395,7 +403,7 @@ export default function App() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-xl font-semibold">
           <ShoppingBag size={18} className="shrink-0 text-indigo-600" />
-          {isMerchant ? "Live cart analysis" : "Your cart"}
+          {isMerchant ? "Selected cart analysis" : "Your cart"}
           <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-500">
             {count}
           </span>
@@ -409,10 +417,10 @@ export default function App() {
       {!cart.length ? (
         <div className="py-8 text-center">
           <ShoppingBag size={30} className="mx-auto mb-3 text-slate-300" />
-          <h3 className="text-sm font-semibold">Your cart is empty</h3>
+          <h3 className="text-sm font-semibold">{isMerchant ? "No customer cart selected" : "Your cart is empty"}</h3>
           <p className="mt-2 text-xs leading-relaxed text-slate-500">
             {isMerchant
-              ? "Open Customer to add products, or load the example cart."
+              ? "Select a customer’s saved cart check above, or load a sample cart."
               : "Choose a product and size from the catalog to get started."}
           </p>
           {isMerchant && (
@@ -722,7 +730,7 @@ setEntryRole(profile.role);
         </>
       )}
 
-      {isMerchant && merchantPage==="dashboard" && <MerchantActivity revision={ordersRevision} onSelectCart={saved=>{setCart(saved.items);setHistory(saved.history_used);setUseRecordedHistory(false);setResult(null);requestAnimationFrame(()=>document.getElementById("workspace")?.scrollIntoView({block:"start"}));}}/>}
+      {isMerchant && merchantPage==="dashboard" && <MerchantActivity revision={ordersRevision} selectedCartId={merchantAnalysis?.id} onSelectCart={saved=>{setMerchantAnalysis(saved);setCart(saved.items);setHistory(saved.history_used);setUseRecordedHistory(false);setResult(null);requestAnimationFrame(()=>document.getElementById("workspace")?.scrollIntoView({block:"start"}));}}/>}
       {((isMerchant && merchantPage==="dashboard") || (!isMerchant && customerPage === "shop")) && <main
         id="workspace"
         className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 p-5 sm:p-6 md:grid-cols-12"
@@ -733,28 +741,13 @@ setEntryRole(profile.role);
           {isMerchant ? (
             <>
               <Panel>
-                <h2 className="text-lg font-semibold">Shopper history</h2>
-                <p className="mt-3 text-3xl font-semibold text-indigo-700">
-                  {Math.round(effectiveHistory * 100)}%
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                  Return rate for this selected cart scenario.
-                </p>
-                <button
-                  onClick={() => {
-                    switchView("customer");
-                    requestAnimationFrame(() =>
-                      document.getElementById("return-history")?.focus(),
-                    );
-                  }}
-                  className="mt-4 text-sm font-semibold text-indigo-700"
-                >
-                  Open shopper profile{" "}
-                  <ArrowRight className="inline" size={14} />
-                </button>
-              </Panel>
-              <Panel>
-                <h2 className="text-lg font-semibold">Current cart overview</h2>
+                <h2 className="text-lg font-semibold">Selected cart overview</h2>
+                {merchantAnalysis && cart.length > 0 ? <section className="merchant-cart-customer" aria-label="Selected cart customer history">
+                  <h3>{merchantAnalysis.example ? "Sample cart · no customer account" : `${merchantAnalysis.customer?.name || "Customer"} · ${merchantAnalysis.customer?.id?.slice(0,8).toUpperCase() || "saved cart"}`}</h3>
+                  {!merchantAnalysis.example && <p>Cart check {merchantAnalysis.id.slice(0,8).toUpperCase()} · {new Date(merchantAnalysis.created_at).toLocaleString('en-IN')}</p>}
+                  <dl><div><dt>{merchantAnalysis.example || merchantAnalysis.history_source === "simulated" ? "Simulated return history" : merchantAnalysis.history_source === "new_customer_prior" ? "New-customer starting estimate" : "Customer return history at this check"}</dt><dd>{Math.round(effectiveHistory * 100)}%</dd></div></dl>
+                  <p>{merchantAnalysis.example ? "Sample history for this example only." : merchantAnalysis.history_source === "new_customer_prior" ? "No delivered-order history was available. This is the 15% starting estimate, not an observed return rate." : merchantAnalysis.history_source === "simulated" ? "A test value used for this cart check, not the customer’s recorded return rate." : "Saved history for this customer when the cart was checked; it may differ from their latest history."}</p>
+                </section> : <p className="mt-3 text-sm text-slate-500">Select a saved customer cart above to see that customer’s history and analysis here.</p>}
                 <dl className="mt-5 grid grid-cols-2 gap-4">
                   <div>
                     <dt className="text-xs text-slate-500">Items in cart</dt>
@@ -770,12 +763,6 @@ setEntryRole(profile.role);
                 <p className="mt-4 text-xs leading-relaxed text-slate-500">
                   This analysis is read-only. Select a saved cart above to inspect a customer’s checkout.
                 </p>
-                <button
-                  onClick={() => switchView("customer")}
-                  className="mt-4 flex items-center gap-2 text-sm font-semibold text-indigo-700"
-                >
-                  Open customer cart <ArrowRight size={16} />
-                </button>
               </Panel>
               {evaluation && (
                 <Panel>

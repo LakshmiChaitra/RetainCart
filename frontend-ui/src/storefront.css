@@ -2015,3 +2015,12 @@ button:disabled { cursor:not-allowed; }
 .fit-suggestion-result button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; border:0; background:#2c669e; color:white; padding:12px; border-radius:5px; font-size:12px; font-weight:600; margin-top:14px; }
 .fit-checkout-offer .fit-suggestion-result button { color:white; padding:12px; margin-top:14px; }
 .fit-size-suggestion button:disabled { opacity:.6; }
+
+.merchant-cart-customer { margin-top: 1rem; padding: 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+.merchant-cart-customer h3 { font-size: .9rem; font-weight: 600; color: #173754; overflow-wrap: anywhere; }
+.merchant-cart-customer p { margin-top: .5rem; font-size: .75rem; line-height: 1.6; color: #52657a; }
+.merchant-cart-customer dl { margin-top: .9rem; }
+.merchant-cart-customer dl > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.merchant-cart-customer dt { font-size: .8rem; color: #52657a; }
+.merchant-cart-customer dd { font-size: 1.4rem; font-weight: 700; color: #1d4ed8; }
+.workflow-evaluation-list button[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; }

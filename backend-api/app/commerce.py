@@ -277,6 +277,8 @@ def create_router(evaluate):
     def activity(account=Depends(require_merchant), db: Session = Depends(get_db)):
         orders = db.query(ProjectOrder).order_by(ProjectOrder.created_at.desc()).limit(100).all()
         evaluations = db.query(CartEvaluation).order_by(CartEvaluation.created_at.desc()).limit(50).all()
+        customer_names = dict(db.query(Account.id, Account.name).filter(
+            Account.id.in_({e.account_id for e in evaluations})).all())
         decisions = db.query(GuidanceDecision).all()
         delivered_lines = db.query(ProjectOrderLine).join(ProjectOrder).filter(ProjectOrder.status=='delivered').all()
         delivered_qty = sum(line.quantity for line in delivered_lines)
@@ -295,6 +297,7 @@ def create_router(evaluate):
             categories=[dict(category=k,**v) for k,v in sorted(category_returns.items())],
             orders=serialize_orders(db,orders),
             evaluations=[dict(id=e.id,session_id=e.session_id,created_at=e.created_at.isoformat()+'Z',
+                customer=dict(id=e.account_id, name=customer_names.get(e.account_id, 'Customer')),
                 items=json.loads(e.cart_json), history_used=e.history_used,history_source=e.history_source,
                 result=json.loads(e.response_json)) for e in evaluations])
 
