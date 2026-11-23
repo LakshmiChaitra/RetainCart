@@ -28,7 +28,6 @@ export default function Home({ onEnter, initialRole = "customer", onBack, onExpl
           </span>
           Retain Cart<span className="retail-brand-dot">.</span>
         </span>
-        <span>STYLE, WITH A LITTLE MORE CERTAINTY.</span>
       </header>
       <main className="entry-main">
         <section className="entry-visual entry-abstract" aria-hidden="true">
