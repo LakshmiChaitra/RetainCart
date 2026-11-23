@@ -8,20 +8,6 @@ const money = (n) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(n);
-const colors = [
-  ["Sage", "#9aa784"],
-  ["Ivory", "#e8dec6"],
-  ["Dusty blue", "#8199ab"],
-  ["Black", "#292929"],
-  ["Terracotta", "#b45b36"],
-  ["Ivory", "#e9e1d1"],
-  ["Navy", "#303d58"],
-  ["Taupe", "#a9978b"],
-  ["Black", "#292929"],
-  ["Navy", "#2a3e68"],
-  ["Teal", "#25636a"],
-  ["Lavender", "#b3a5c2"],
-];
 function readSaved(accountId) {
   try {
     const value = JSON.parse(sessionStorage.getItem(`retaincart-saved:${accountId}`));
@@ -41,11 +27,14 @@ export default function Catalog({
   onQuickView,
   category,
   onCategory,
+  collection,
+  onCollection,
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
   const [saved, setSaved] = useState(() => readSaved(accountId));
   const [onlySaved, setOnlySaved] = useState(false);
+  const [style, setStyle] = useState("All");
   useEffect(() => {
     try {
       sessionStorage.setItem(`retaincart-saved:${accountId}`, JSON.stringify(saved));
@@ -53,7 +42,9 @@ export default function Catalog({
       /* Optional browser storage. */
     }
   }, [saved, accountId]);
-  const visible = products.filter(
+  const collectionProducts = products.filter(p => p.collection === collection);
+  const styleProducts = collectionProducts.filter(p => style === "All" || p.styles.includes(style));
+  const visible = styleProducts.filter(
     (p) =>
       (category === "All" || p.category === category) &&
       (!onlySaved || saved.includes(p.sku_id)) &&
@@ -67,9 +58,9 @@ export default function Catalog({
     <section className="retail-catalog" aria-labelledby="catalog-title">
       <div className="retail-catalog-heading">
         <div>
-          <p className="retail-kicker">A FEW GOOD ADDITIONS</p>
+          <p className="retail-kicker">SHOP BY COLLECTION</p>
           <h2 id="catalog-title">
-            Find your favourites
+            {collection}’s collection
             <span>
               {visible.length} {visible.length === 1 ? "piece" : "pieces"}
             </span>
@@ -84,13 +75,20 @@ export default function Catalog({
           Saved ({saved.length})
         </button>
       </div>
+      <div className="retail-collection-tabs" role="group" aria-label="Shop collection">
+        {["Women", "Men"].map(name => <button key={name} aria-pressed={collection === name} onClick={() => {onCollection(name);setQuery("");setOnlySaved(false);}}>{name}</button>)}
+      </div>
+      <div className="retail-category-tabs retail-style-tabs" role="group" aria-label="Clothing styles">
+        {["All", "Casual", "Formal", "Ethnic"].map(name => <button key={name} aria-pressed={style === name} className={style === name ? "active" : ""} onClick={() => {setStyle(name);onCategory("All");}}>{name === "All" ? "All styles" : name}</button>)}
+      </div>
+      {(collection === "Men" || style === "Ethnic") && <p className="retail-sample-note">The new men’s and ethnic items use sample fit profiles to demonstrate the same checkout flow. Product-specific review data and verified measurements are not available for these samples yet.</p>}
       <div className="retail-filter-bar">
         <div
           className="retail-category-tabs"
           role="group"
           aria-label="Product categories"
         >
-          {["All", ...new Set(products.map((p) => p.category))].map((c) => (
+          {["All", ...new Set(styleProducts.map((p) => p.category))].map((c) => (
             <button
               key={c}
               aria-pressed={category === c}
@@ -142,6 +140,7 @@ export default function Catalog({
               setQuery("");
               onCategory("All");
               setOnlySaved(false);
+              setStyle("All");
             }}
           >
             Explore all pieces
@@ -151,8 +150,8 @@ export default function Catalog({
       <div className="retail-product-grid">
         {visible.map((p) => {
           const size = selectedSizes[p.sku_id] || "M";
-          const [color, swatch] =
-            colors[products.findIndex((x) => x.sku_id === p.sku_id)];
+          const color = p.color;
+          const swatch = p.swatch;
           const liked = saved.includes(p.sku_id);
           return (
             <article className="retail-product" key={p.sku_id}>

@@ -1,4 +1,5 @@
 from datetime import timedelta
+import pytest
 from uuid import uuid4
 from test_commerce_pipeline import clients, ITEMS
 from app.commerce_models import FitCreditOffer
@@ -24,6 +25,25 @@ def quote(client,items):
 
 def order_request(items,total):
     return {'items':items,'expected_total':total,'session_id':'fit-credit-test','idempotency_key':str(uuid4())}
+
+
+@pytest.mark.parametrize('sku,price', [('DEMO_MEN_SHIRT_01',2490), ('DEMO_MEN_TROUSERS_01',2990), ('DEMO_WOMEN_KURTA_01',2190), ('DEMO_MEN_KURTA_01',2290)])
+def test_sample_collection_prediction_and_checkout(clients, sku, price):
+    alice,_,_,_=clients
+    items=[dict(sku_id=sku,size=size,quantity=1) for size in ['M','L']]
+    result=alice.post('/api/v1/evaluate-cart',json=dict(session_id='mens-collection',user_id='ignored',
+        history_source='actual',user_hist_return_rate=.15,items=items))
+    assert result.status_code==200,result.text
+    assert result.json()['cart_summary']['bracketing_detected'] is True
+    save(alice,items)
+    response=choose(alice,sku_id=sku)
+    assert response.status_code==200,response.text
+    selection=response.json()
+    assert selection['items']==items[:1]
+    assert selection['quote']['total']==price-50
+    order=alice.post('/api/v1/customer/orders',json=order_request(selection['items'],price-50))
+    assert order.status_code==200,order.text
+    assert order.json()['discount']==50
 
 
 def test_choose_one_size_awards_exactly_50_and_redeems_once(clients):

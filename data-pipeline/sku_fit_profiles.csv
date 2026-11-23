@@ -299,3 +299,7 @@ SKU_636,Lounge 636,Lounge,1873.5,919.2,-0.019,0.085,0.243,Reviewers say this fit
 SKU_1063,Pants 1063,Pants,2690.7,1282.8,-0.07,0.079,0.206,Reviewers say this fits true to size.
 SKU_481,Pants 481,Pants,2662.2,1454.4,-0.068,0.054,0.206,Reviewers say this fits true to size.
 SKU_1045,Pants 1045,Pants,2489.4,1180.2,-0.167,0.201,0.243,Reviewers say this runs small; consider sizing up.
+DEMO_MEN_SHIRT_01,Oxford Cotton Shirt,Shirts,2490,1000,0,0.25,0.15,Sample fit profile: start with your usual size. Product measurements have not been supplied.
+DEMO_MEN_TROUSERS_01,Straight Fit Trousers,Trousers,2990,1300,0,0.25,0.15,Sample fit profile: start with your usual size. Product measurements have not been supplied.
+DEMO_WOMEN_KURTA_01,Cotton Embroidered Kurta,Kurtas,2190,900,0,0.25,0.15,Sample fit profile: start with your usual size. Product measurements have not been supplied.
+DEMO_MEN_KURTA_01,Cotton Band Collar Kurta,Kurtas,2290,950,0,0.25,0.15,Sample fit profile: start with your usual size. Product measurements have not been supplied.

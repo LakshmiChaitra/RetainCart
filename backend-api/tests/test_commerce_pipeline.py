@@ -21,8 +21,9 @@ def clients():
     Base.metadata.create_all(engine)
     sessions = sessionmaker(bind=engine)
     with SessionLocal() as source, sessions() as db:
-        sku = source.get(SKUFitProfile,'SKU_1078')
-        db.add(SKUFitProfile(**{column.name:getattr(sku,column.name) for column in SKUFitProfile.__table__.columns if column.name!='updated_at'}))
+        for sku_id in ['SKU_1078', 'DEMO_MEN_SHIRT_01', 'DEMO_MEN_TROUSERS_01', 'DEMO_WOMEN_KURTA_01', 'DEMO_MEN_KURTA_01']:
+            sku = source.get(SKUFitProfile,sku_id)
+            db.add(SKUFitProfile(**{column.name:getattr(sku,column.name) for column in SKUFitProfile.__table__.columns if column.name!='updated_at'}))
         db.add(Account(id=str(uuid4()),email='merchant@test.local',name='Merchant',role='merchant',password_hash=password_hash(PASSWORD)))
         db.commit()
     def get_test_db():

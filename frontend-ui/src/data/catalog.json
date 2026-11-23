@@ -10,7 +10,13 @@
     "base_return_rate": 0.179,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/sage-midi-dress.jpg",
-    "image_alt": "Sage green button-front midi dress with short puff sleeves"
+    "image_alt": "Sage green button-front midi dress with short puff sleeves",
+    "collection": "Women",
+    "color": "Sage",
+    "swatch": "#9aa784",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_862",
@@ -23,7 +29,13 @@
     "base_return_rate": 0.18,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/cream-cable-knit.jpg",
-    "image_alt": "Cream cable-knit sweater with long sleeves and a crew neck"
+    "image_alt": "Cream cable-knit sweater with long sleeves and a crew neck",
+    "collection": "Women",
+    "color": "Ivory",
+    "swatch": "#e8dec6",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_1094",
@@ -36,7 +48,13 @@
     "base_return_rate": 0.179,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/blue-wrap-dress.jpg",
-    "image_alt": "Dusty blue short-sleeve linen wrap midi dress"
+    "image_alt": "Dusty blue short-sleeve linen wrap midi dress",
+    "collection": "Women",
+    "color": "Dusty blue",
+    "swatch": "#8199ab",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_1081",
@@ -49,7 +67,13 @@
     "base_return_rate": 0.152,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/black-evening-dress.jpg",
-    "image_alt": "Black sleeveless square-neck A-line midi dress"
+    "image_alt": "Black sleeveless square-neck A-line midi dress",
+    "collection": "Women",
+    "color": "Black",
+    "swatch": "#292929",
+    "styles": [
+      "Formal"
+    ]
   },
   {
     "sku_id": "SKU_872",
@@ -62,7 +86,13 @@
     "base_return_rate": 0.125,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/terracotta-cardigan.jpg",
-    "image_alt": "Terracotta long-sleeve button-front knit cardigan"
+    "image_alt": "Terracotta long-sleeve button-front knit cardigan",
+    "collection": "Women",
+    "color": "Terracotta",
+    "swatch": "#b45b36",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_829",
@@ -75,12 +105,19 @@
     "base_return_rate": 0.173,
     "top_fit_note": "Reviewers say this fits true to size.",
     "image": "/images/products/ivory-blouse.jpg",
-    "image_alt": "Ivory collared long-sleeve button-front blouse"
+    "image_alt": "Ivory collared long-sleeve button-front blouse",
+    "collection": "Women",
+    "color": "Ivory",
+    "swatch": "#e9e1d1",
+    "styles": [
+      "Casual",
+      "Formal"
+    ]
   },
   {
     "sku_id": "SKU_169",
     "product_name": "Tailored Trousers",
-    "category": "Legwear",
+    "category": "Trousers",
     "price": 990,
     "unit_cost": 505.16,
     "sizing_skew": -0.22,
@@ -88,7 +125,14 @@
     "base_return_rate": 0.135,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/navy-trousers.jpg",
-    "image_alt": "Navy straight-leg tailored trousers"
+    "image_alt": "Navy straight-leg tailored trousers",
+    "collection": "Women",
+    "color": "Navy",
+    "swatch": "#303d58",
+    "styles": [
+      "Casual",
+      "Formal"
+    ]
   },
   {
     "sku_id": "SKU_1016",
@@ -101,12 +145,18 @@
     "base_return_rate": 0.285,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/taupe-pleated-skirt.jpg",
-    "image_alt": "Taupe pleated midi skirt"
+    "image_alt": "Taupe pleated midi skirt",
+    "collection": "Women",
+    "color": "Taupe",
+    "swatch": "#a9978b",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_155",
     "product_name": "Everyday Leggings",
-    "category": "Legwear",
+    "category": "Leggings",
     "price": 890,
     "unit_cost": 388.39,
     "sizing_skew": -0.207,
@@ -114,7 +164,13 @@
     "base_return_rate": 0.138,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/black-leggings.jpg",
-    "image_alt": "Black high-waisted full-length leggings"
+    "image_alt": "Black high-waisted full-length leggings",
+    "collection": "Women",
+    "color": "Black",
+    "swatch": "#292929",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_252",
@@ -127,7 +183,13 @@
     "base_return_rate": 0.111,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/navy-swimsuit.jpg",
-    "image_alt": "Navy scoop-neck one-piece swimsuit"
+    "image_alt": "Navy scoop-neck one-piece swimsuit",
+    "collection": "Women",
+    "color": "Navy",
+    "swatch": "#2a3e68",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_254",
@@ -140,12 +202,18 @@
     "base_return_rate": 0.218,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/teal-swimsuit.jpg",
-    "image_alt": "Teal square-neck ribbed one-piece swimsuit"
+    "image_alt": "Teal square-neck ribbed one-piece swimsuit",
+    "collection": "Women",
+    "color": "Teal",
+    "swatch": "#25636a",
+    "styles": [
+      "Casual"
+    ]
   },
   {
     "sku_id": "SKU_901",
     "product_name": "Fine Knit Pullover",
-    "category": "Fine gauge",
+    "category": "Knits",
     "price": 2190,
     "unit_cost": 1067.75,
     "sizing_skew": -0.189,
@@ -153,6 +221,94 @@
     "base_return_rate": 0.118,
     "top_fit_note": "Reviewers say this runs small; consider sizing up.",
     "image": "/images/products/lavender-fine-knit.jpg",
-    "image_alt": "Lavender long-sleeve fine-knit crew-neck pullover"
+    "image_alt": "Lavender long-sleeve fine-knit crew-neck pullover",
+    "collection": "Women",
+    "color": "Lavender",
+    "swatch": "#b3a5c2",
+    "styles": [
+      "Casual"
+    ]
+  },
+  {
+    "sku_id": "DEMO_MEN_SHIRT_01",
+    "product_name": "Oxford Cotton Shirt",
+    "category": "Shirts",
+    "price": 2490,
+    "unit_cost": 1000,
+    "sizing_skew": 0,
+    "fit_variance": 0.25,
+    "base_return_rate": 0.15,
+    "top_fit_note": "Sample fit profile: start with your usual size. Product measurements have not been supplied.",
+    "image": "/images/products/mens-oxford-shirt.png",
+    "image_alt": "Men’s light blue long-sleeve Oxford cotton shirt",
+    "collection": "Men",
+    "color": "Light blue",
+    "swatch": "#9cb9d3",
+    "fit_source": "sample",
+    "styles": [
+      "Casual",
+      "Formal"
+    ]
+  },
+  {
+    "sku_id": "DEMO_MEN_TROUSERS_01",
+    "product_name": "Straight Fit Trousers",
+    "category": "Trousers",
+    "price": 2990,
+    "unit_cost": 1300,
+    "sizing_skew": 0,
+    "fit_variance": 0.25,
+    "base_return_rate": 0.15,
+    "top_fit_note": "Sample fit profile: start with your usual size. Product measurements have not been supplied.",
+    "image": "/images/products/mens-navy-trousers.png",
+    "image_alt": "Men’s navy straight-leg tailored trousers",
+    "collection": "Men",
+    "color": "Navy",
+    "swatch": "#273950",
+    "fit_source": "sample",
+    "styles": [
+      "Casual",
+      "Formal"
+    ]
+  },
+  {
+    "sku_id": "DEMO_WOMEN_KURTA_01",
+    "product_name": "Cotton Embroidered Kurta",
+    "category": "Kurtas",
+    "price": 2190,
+    "unit_cost": 900,
+    "sizing_skew": 0,
+    "fit_variance": 0.25,
+    "base_return_rate": 0.15,
+    "top_fit_note": "Sample fit profile: start with your usual size. Product measurements have not been supplied.",
+    "image": "/images/products/womens-terracotta-kurta.png",
+    "image_alt": "Women’s terracotta cotton kurta",
+    "collection": "Women",
+    "color": "Terracotta",
+    "swatch": "#b66e52",
+    "fit_source": "sample",
+    "styles": [
+      "Ethnic"
+    ]
+  },
+  {
+    "sku_id": "DEMO_MEN_KURTA_01",
+    "product_name": "Cotton Band Collar Kurta",
+    "category": "Kurtas",
+    "price": 2290,
+    "unit_cost": 950,
+    "sizing_skew": 0,
+    "fit_variance": 0.25,
+    "base_return_rate": 0.15,
+    "top_fit_note": "Sample fit profile: start with your usual size. Product measurements have not been supplied.",
+    "image": "/images/products/mens-olive-kurta.png",
+    "image_alt": "Men’s olive cotton kurta",
+    "collection": "Men",
+    "color": "Olive",
+    "swatch": "#6b7553",
+    "fit_source": "sample",
+    "styles": [
+      "Ethnic"
+    ]
   }
 ]

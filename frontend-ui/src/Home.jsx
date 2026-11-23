@@ -22,7 +22,7 @@ export default function Home({ onEnter, initialRole = "customer", onBack, onExpl
   return (
     <div className="entry-page">
       <header className="entry-header">
-        <span className="retail-brand">
+        <span className="retail-brand entry-brand-name">
           <span>
             <ShoppingBag size={22} />
           </span>

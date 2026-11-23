@@ -159,6 +159,8 @@ export default function App() {
   const guestCart = useRef(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [collectionCategory, setCollectionCategory] = useState("All");
+  const [collection, setCollection] = useState("Women");
+  function selectCollection(name) { setCollection(name); setCollectionCategory("All"); }
   const [profile, setProfile] = useState(null);
   const [view, setView] = useState("customer");
   const [cart, setCart] = useState(readCart);
@@ -688,8 +690,8 @@ setEntryRole(profile.role);
           <StoreHero
             onCategory={setCollectionCategory}
             onQuickView={(sku) => setModal({ type: "product", sku })}
-            category={collectionCategory}
-            onCategory={setCollectionCategory}
+            collection={collection}
+            onCollection={selectCollection}
           />
           <section
             className="retail-shopper-profile"
@@ -791,7 +793,7 @@ setEntryRole(profile.role);
             </>
           ) : (
             <Catalog
-              key={profile.id}
+              key={`${profile.id}:${collection}`}
               accountId={profile.id}
               products={catalog}
               selectedSizes={selectedSizes}
@@ -802,6 +804,8 @@ setEntryRole(profile.role);
               onQuickView={(sku) => setModal({ type: "product", sku })}
               category={collectionCategory}
               onCategory={setCollectionCategory}
+              collection={collection}
+              onCollection={selectCollection}
             />
           )}
         </div>

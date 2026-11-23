@@ -797,11 +797,6 @@
   align-items: center;
   gap: 15px;
 }
-.entry-header > span:last-child {
-  font-size: 8px;
-  letter-spacing: 1.6px;
-  color: #566f8f;
-}
 .entry-main {
   max-width: 1320px;
   min-height: 610px;
@@ -1453,9 +1448,6 @@
   .entry-header {
     padding: 22px;
   }
-  .entry-header > span:last-child {
-    display: none;
-  }
   .entry-main {
     grid-template-columns: 1fr;
     margin: 0 20px 20px;
@@ -2024,3 +2016,11 @@ button:disabled { cursor:not-allowed; }
 .merchant-cart-customer dt { font-size: .8rem; color: #52657a; }
 .merchant-cart-customer dd { font-size: 1.4rem; font-weight: 700; color: #1d4ed8; }
 .workflow-evaluation-list button[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; }
+
+.entry-header .entry-brand-name { font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spacing: -1.6px; line-height: 1.2; color: #1e3552; }
+.entry-header .entry-brand-name > span:first-child { width: 48px; height: 48px; border-radius: 12px; }
+.retail-collection-tabs { display: flex; gap: 8px; margin: 18px 0; border-bottom: 1px solid #dce4ed; }
+.retail-collection-tabs button { padding: 13px 24px; font-size: 16px; font-weight: 600; border-bottom: 3px solid transparent; color: #63768c; }
+.retail-collection-tabs button[aria-pressed="true"] { color: #205bb1; border-bottom-color: #2563eb; }
+.retail-sample-note { margin: 12px 0; padding: 12px 16px; border: 1px solid #dce4ed; border-radius: 6px; font-size: 12px; line-height: 1.6; color: #52657a; background: #f8fafc; }
+@media(max-width:600px) { .entry-header .entry-brand-name { font-size: 32px; } .entry-header .entry-brand-name > span:first-child { width: 40px; height: 40px; } }
